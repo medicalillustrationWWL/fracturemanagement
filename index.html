@@ -1,48 +1,182 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fracture Management Reference</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<title>Fracture Management App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #eef2f6;
+}
+
+header {
+  background: #005EB8;
+  color: white;
+  padding: 15px;
+  text-align: center;
+}
+
+.search {
+  padding: 10px;
+  width: 90%;
+  margin: 10px auto;
+  display: block;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.filters {
+  text-align: center;
+}
+
+button {
+  margin: 5px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: none;
+  background: #0072ce;
+  color: white;
+  cursor: pointer;
+}
+
+button.active {
+  background: #28a745;
+}
+
+.card {
+  background: white;
+  margin: 12px;
+  padding: 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.details {
+  display: none;
+  margin-top: 10px;
+}
+
+.tag {
+  font-size: 12px;
+  color: #666;
+}
+
+</style>
 </head>
+
 <body>
-    <header>
-        <h1>Fracture Management Reference</h1>
-        <nav>
-            <ul>
-                <li><a href="#introduction">Introduction</a></li>
-                <li><a href="#types">Types of Fractures</a></li>
-                <li><a href="#treatment">Treatment Approaches</a></li>
-                <li><a href="#rehabilitation">Rehabilitation</a></li>
-            </ul>
-        </nav>
-    </header>
-    <main>
-        <section id="introduction">
-            <h2>Introduction</h2>
-            <p>This website serves as a reference for understanding fractures and their management. Fractures can occur in various ways and require different treatment approaches based on their type and severity.</p>
-        </section>
-        <section id="types">
-            <h2>Types of Fractures</h2>
-            <ul>
-                <li>Stable Fracture</li>
-                <li>Unstable Fracture</li>
-                <li>Open Fracture</li>
-                <li>Closed Fracture</li>
-            </ul>
-        </section>
-        <section id="treatment">
-            <h2>Treatment Approaches</h2>
-            <p>Treatment may involve immobilization, medication, or surgery, depending on the fracture type.</p>
-        </section>
-        <section id="rehabilitation">
-            <h2>Rehabilitation</h2>
-            <p>After treatment, rehabilitation is crucial for recovery. This may include physical therapy and exercises.</p>
-        </section>
-    </main>
-    <footer>
-        <p>&copy; 2026 Fracture Management Reference</p>
-    </footer>
+
+<header>
+<h2>Fracture Management Guide</h2>
+<p>Emergency Department Reference Tool</p>
+</header>
+
+<input type="text" id="search" class="search" placeholder="Search diagnosis...">
+
+<div class="filters">
+<button onclick="setFilter('all')" class="active">All</button>
+<button onclick="setFilter('self')">Self Care</button>
+<button onclick="setFilter('upper')">Upper Limb</button>
+<button onclick="setFilter('lower')">Lower Limb</button>
+</div>
+
+<div id="app"></div>
+
+<script>
+const fractures = [
+
+/* SELF MANAGEMENT */
+{cat:"self", title:"Clavicle (child/undisplaced)", treat:"Broad arm sling", follow:"Discharge with leaflet"},
+{cat:"self", title:"Radial head (undisplaced)", treat:"Broad arm sling", follow:"Discharge"},
+{cat:"self", title:"5th metacarpal neck", treat:"Neighbour strap", follow:"Discharge"},
+{cat:"self", title:"Ankle sprain", treat:"RICE + crutches ± boot", follow:"Discharge ± physio"},
+{cat:"self", title:"Toe fractures (minor)", treat:"Neighbour strap", follow:"Discharge"},
+{cat:"self", title:"Weber A ankle fracture", treat:"Walking boot", follow:"Discharge"},
+{cat:"self", title:"Distal radius buckle (child)", treat:"Futuro splint", follow:"Discharge"},
+{cat:"self", title:"Knee soft injury (low energy)", treat:"Support + rehab", follow:"Discharge"},
+
+/* UPPER LIMB */
+{cat:"upper", title:"Clavicle (adult)", treat:"Broad arm sling", follow:"Fracture clinic"},
+{cat:"upper", title:"Neck of humerus", treat:"Collar + cuff", follow:"Fracture clinic"},
+{cat:"upper", title:"Shoulder dislocation", treat:"Reduce + sling + X-ray", follow:"Fracture clinic"},
+{cat:"upper", title:"AC joint injury", treat:"Sling", follow:"Fracture clinic"},
+{cat:"upper", title:"Elbow dislocation", treat:"Reduce + backslab", follow:"Fracture clinic"},
+{cat:"upper", title:"Olecranon fracture (undisplaced)", treat:"Backslab", follow:"Fracture clinic"},
+{cat:"upper", title:"Olecranon (displaced)", treat:"Backslab", follow:"Refer ortho"},
+{cat:"upper", title:"Scaphoid (suspected)", treat:"Splint", follow:"Fracture clinic imaging"},
+{cat:"upper", title:"Scaphoid (confirmed)", treat:"Cast", follow:"Fracture clinic"},
+{cat:"upper", title:"Metacarpal fractures (simple)", treat:"Neighbour strap", follow:"Fracture clinic"},
+{cat:"upper", title:"Metacarpal displaced", treat:"Reduce + splint", follow:"Refer ortho"},
+{cat:"upper", title:"Phalangeal fractures", treat:"Strap ± splint", follow:"Fracture clinic"},
+{cat:"upper", title:"Mallet finger", treat:"Mallet splint", follow:"Clinic"},
+{cat:"upper", title:"Forearm fractures displaced", treat:"Backslab", follow:"Refer ortho"},
+
+/* LOWER LIMB */
+{cat:"lower", title:"Weber B ankle (stable)", treat:"Boot WBAT", follow:"Clinic"},
+{cat:"lower", title:"Unstable ankle fracture", treat:"Reduce + backslab", follow:"Refer ortho"},
+{cat:"lower", title:"Calcaneal fracture", treat:"Backslab + elevate", follow:"Clinic"},
+{cat:"lower", title:"Metatarsal fractures", treat:"Boot WBAT", follow:"Clinic"},
+{cat:"lower", title:"Lisfranc injury", treat:"Backslab NWB", follow:"Refer ortho"},
+{cat:"lower", title:"Achilles rupture", treat:"Equinus backslab", follow:"Ortho pathway"},
+{cat:"lower", title:"Neck of femur fracture", treat:"NOF pathway", follow:"Urgent ortho"},
+{cat:"lower", title:"Femoral shaft fracture", treat:"Splint + analgesia", follow:"Urgent ortho"},
+{cat:"lower", title:"Patella fracture", treat:"Knee splint", follow:"Clinic"},
+{cat:"lower", title:"Tibial plateau fracture", treat:"Backslab", follow:"Clinic / ortho"},
+{cat:"lower", title:"Tibial shaft fracture", treat:"Backslab", follow:"Refer ortho"},
+{cat:"lower", title:"Toddler fracture", treat:"Boot/backslab", follow:"Clinic"}
+
+];
+
+let filter = "all";
+
+function render() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+
+  fractures
+    .filter(f =>
+      (filter === "all" || f.cat === filter) &&
+      f.title.toLowerCase().includes(search)
+    )
+    .forEach(f => {
+      const div = document.createElement("div");
+      div.className = "card";
+
+      div.innerHTML = `
+        <div><strong>${f.title}</strong></div>
+        <div class="tag">${f.cat.toUpperCase()}</div>
+        <div class="details">
+          <p><b>Initial Treatment:</b> ${f.treat}</p>
+          <p><b>Follow-up:</b> ${f.follow}</p>
+        </div>
+      `;
+
+      div.onclick = () => {
+        const d = div.querySelector(".details");
+        d.style.display = d.style.display === "block" ? "none" : "block";
+      };
+
+      app.appendChild(div);
+    });
+}
+
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll("button").forEach(b => b.classList.remove("active"));
+  event.target.classList.add("active");
+  render();
+}
+
+document.getElementById("search").addEventListener("input", render);
+
+render();
+</script>
+
 </body>
 </html>
+
